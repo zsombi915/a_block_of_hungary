@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hungary in one block</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--mag:#e20074;--mag2:#b8005e;--ink:#1d1d1d;--dim:#6b6b6b;--card:#ffffff;--line:#e6e6e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;font:15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 90% at 50% 18%,#fffaf2 0%,#f1ebe2 50%,#d9d3cb 100%)}
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.10;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%27200%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E")}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(130% 100% at 50% 45%,transparent 60%,rgba(70,50,30,.18) 100%)}
+#app{position:fixed;inset:0;touch-action:none}
+canvas{display:block;outline:none}
+#pins{position:fixed;inset:0;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-width:28px;height:28px;min-height:0;padding:0 8px;border-radius:14px;border:2px solid #fff;background:var(--mag);color:#fff;font:700 13px/24px Inter,sans-serif;text-align:center;cursor:pointer;box-shadow:0 2px 8px #0003;transition:transform .15s,background .15s}
+.pin:hover,.pin.on{transform:translate(-50%,-50%) scale(1.18);background:var(--mag2)}
+.pin.hid{opacity:0;pointer-events:none}
+.pin.dim{opacity:.35}
+.pin:focus-visible{outline:3px solid #1d1d1d;outline-offset:2px}
+#head{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));pointer-events:none}
+#head h1{margin:0;font:800 clamp(22px,3vw,30px)/1.05 Inter,sans-serif;letter-spacing:-.02em}
+#head h1 i{display:inline-block;width:12px;height:12px;background:var(--mag);margin-right:8px;vertical-align:2px;font-style:normal}
+#head p{margin:6px 0 0;color:var(--dim);font-size:14px;max-width:34ch}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:4px 9px;border-radius:6px;opacity:0;transition:opacity .12s;white-space:nowrap}
+#card{position:fixed;right:16px;top:16px;bottom:16px;width:380px;background:var(--card);border-radius:16px;box-shadow:0 18px 50px #0003;display:flex;flex-direction:column;transform:translateX(420px);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#card.open{transform:none}
+#card .bar{height:8px;background:var(--mag);flex:none}
+#card .body{padding:20px 22px;overflow:auto;flex:1}
+#card .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+#card .num{background:var(--mag);color:#fff;font-weight:800;border-radius:12px;padding:1px 9px}
+#card .seg{border:1px solid var(--line);border-radius:12px;padding:0 8px;font-weight:600;color:var(--ink)}
+#card .seg.b{background:var(--ink);color:#fff;border-color:var(--ink)}
+#card h2{margin:12px 0 2px;font-size:15px;font-weight:600;color:var(--dim)}
+#card h3{margin:0 0 10px;font:800 26px/1.1 Inter,sans-serif;letter-spacing:-.02em;color:var(--mag)}
+#card .pitch{font-size:17px;margin:0 0 14px}
+#card ul{list-style:none;padding:0;margin:0 0 18px}
+#card li{padding:9px 0 9px 26px;border-top:1px solid var(--line);position:relative}
+#card li::before{content:"";position:absolute;left:4px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--mag)}
+#card .scene{font-size:14px;color:var(--dim);margin:0 0 16px}
+#card a.go{display:inline-flex;align-items:center;gap:8px;background:var(--mag);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:24px;min-height:44px}
+#card a.go:hover{background:var(--mag2)}
+#card .foot{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex:none}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mag);color:var(--mag)}
+button:focus-visible,a.go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#close{position:absolute;right:12px;top:18px;min-height:40px;width:40px;padding:0;font-size:20px;line-height:1}
+#help{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#help span{font-size:13px;color:var(--dim);background:#ffffffcc;padding:6px 10px;border-radius:14px}
+#note{position:fixed;right:16px;bottom:max(10px,env(safe-area-inset-bottom));font-size:12px;color:#8a8a8a;pointer-events:none}
+#card.open~#note{display:none}
+@media(max-width:700px){#card.open~#help{display:none}}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-weight:600;color:var(--dim);pointer-events:none}
+@media(max-width:700px){
+#card{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:62%;transform:translateY(110%)}
+#head p{display:none}
+#help span{display:none}
+#note{display:none}
+}
+@media(prefers-reduced-motion:reduce){#card,.pin{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="app"></div>
+<div id="load">Building the block…</div>
+<div id="vig"></div><div id="grain"></div>
+<div id="pins"></div>
+<header id="head"><h1><i></i><span data-s="title">Hungary in one block</span></h1><p data-s="sub">From a Budapest courtyard to a village garden. Tap a pink pin to see what Telekom brings there.</p></header>
+<div id="tip"></div>
+<aside id="card" aria-live="polite" aria-hidden="true">
+<div class="bar"></div>
+<button id="close" aria-label="Close">×</button>
+<div class="body" id="cb"></div>
+<div class="foot"><button id="prev">‹ <span data-s="prev">Previous</span></button><button id="next"><span data-s="next">Next</span> ›</button></div>
+</aside>
+<div id="help"><button id="tour" data-s="tour">Start the tour</button><button id="reset" data-s="reset">Reset view</button><span data-s="hint">Drag to turn · scroll or pinch to zoom</span></div>
+<div id="note" data-s="note">Concept demo. Not an official Telekom site.</div>
+
+<script>
+/* Language-neutral data: product names stay Hungarian as on telekom.hu */
+window.SPOTS=[
+{id:1,seg:"h",pr:"Gigaerős Optika Net",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/internet"},
+{id:2,seg:"h",pr:"Netvédelem Plusz",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/internet/netvedelemplusz"},
+{id:3,seg:"h",pr:"Telekom TV",u:"https://www.telekom.hu/lakossagi/english/plans/telekom-tv"},
+{id:4,seg:"h",pr:"Gigabites net 6 hónapig kedvezményesen",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/kedvezmenyek/gigabites"},
+{id:5,seg:"h",pr:"Magenta 1 + Netgarancia",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/magenta1-csomagok"},
+{id:6,seg:"h",pr:"Net L",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/mobil/havi-dijas-mobil/dijcsomagok-2026"},
+{id:7,seg:"h",pr:"MobilPlusz",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/internet/mobilplusz"},
+{id:8,seg:"b",pr:"Üzleti Nyilvános IPTV",u:"https://www.telekom.hu/webshop/uzleti/szolgaltatasok/televizio"},
+{id:9,seg:"b",pr:"CTRL 360 + NIS2 Megfelelés",u:"https://www.telekom.hu/vallalati-megoldasok/szolgaltatasok/biztonsag/ctrl360"},
+{id:10,seg:"b",pr:"Telekom OMNI + CoMind",u:"https://www.telekom.hu/vallalati-megoldasok/szolgaltatasok/one_connectivity/omni"},
+{id:11,seg:"h",pr:"Magenta AI",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/magenta-ai"},
+{id:12,seg:"h",pr:"Mobilvásárlás",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/mobil/kapcsolodo-szolgaltatasok/mobilvasarlas"},
+{id:13,seg:"h",pr:"Telekom Electronic Beats",u:"https://telekom.hu/about_us/telekoms_world/music/electronic-beats"},
+{id:14,seg:"b",pr:"Instant Data Center + Azure Stack HUB",u:"https://www.telekom.hu/vallalati-megoldasok/szolgaltatasok/hibrid-infrastruktura/instant-dc"},
+{id:15,seg:"b",pr:"Magenta 1 Business",u:"https://www.telekom.hu/uzleti/szolgaltatasok/magenta1-business-csomag"},
+{id:16,seg:"h",pr:"Okoswifi",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/internet/okoswifi"},
+{id:17,seg:"h",pr:"Telekom Egészség",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/telekom-egeszseg"},
+{id:18,seg:"b",pr:"Telekom online pénztárgépcsomag",u:"https://www.telekom.hu/uzleti/szolgaltatasok/iot-adatatvitel/iot/penztargep"},
+{id:19,seg:"b",pr:"Üzleti M2M Start csomag + NB IoT",u:"https://www.telekom.hu/uzleti/szolgaltatasok/iot-adatatvitel/iot/m2m"},
+{id:20,seg:"h",pr:"Xplora X5 Play",u:"https://www.telekom.hu/lakossagi/keszulekek/akcios-keszulekek/xplorax5play"},
+{id:21,seg:"b",pr:"Campus Network",u:"https://www.telekom.hu/vallalati-megoldasok/insights/campus-network"},
+{id:22,seg:"h",pr:"Készülékbiztosítás",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/egyeb-szolgaltatasok/biztositasok/keszulek"},
+{id:23,seg:"h",pr:"Havi díjas utasbiztosítás + 5 GB net az EU-n kívül 8 országban",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/egyeb-szolgaltatasok/biztositasok/utasbiztositas"}
+];
+/* Strings per language. Add "hu" with the same keys to enable a toggle. */
+window.STR={en:{
+ui:{title:"Hungary in one block",sub:"From a Budapest courtyard to a village garden. Tap a pink pin to see what Telekom brings there.",prev:"Previous",next:"Next",tour:"Start the tour",reset:"Reset view",hint:"Drag to turn · scroll or pinch to zoom",note:"Concept demo. Not an official Telekom site.",go:"See it on telekom.hu",home:"For home",biz:"For business",of:"of"},
+zones:{city:"Budapest",under:"Under the block",country:"Countryside",leisure:"Leisure and travel"},
+spots:{
+1:{z:"city",p:"Bérház with a gang courtyard",s:"Neighbours chat on the open walkways of a 120-year-old building.",pi:"Fibre straight into a 120-year-old building.",b:["Speeds of 1000, 2000 or 4000 Mbps","Enough for the whole family streaming at once","Combines with mobile and TV in Magenta 1"]},
+2:{z:"city",p:"Grandma's top-floor flat",s:"Grandma orders a gift online for the grandkids.",pi:"Shop online without worrying about fake sites.",b:["Warns before phishing sites open","Includes Telekom Lakossági Kiberbiztosítás","Covers purchases made online"]},
+3:{z:"city",p:"Panel estate flat: TV night",s:"Parents and kids on the sofa, the dog asleep on the rug.",pi:"All your channels and streaming on one box and one bill.",b:["S, M and L packages, up to 109 channels","Watch anywhere with Telekom TV GO","Add HBO Max, Netflix, Disney+ or SkyShowtime"]},
+4:{z:"city",p:"Teen gaming room",s:"A teenager mid-match, a parent knocking at the door.",pi:"Gigabit speed for six months at the lower price.",b:["1000 Mbps at the 500 Mbps price for 6 months","Or 2000 Mbps at the 1000 Mbps price","A limited-time home internet offer"]},
+5:{z:"city",p:"Kitchen-table home office",s:"A parent on a video call while a child wanders in.",pi:"Home and mobile together, with a backup when home internet drops.",b:["At least two home services plus mobile","Netgarancia: extra mobile data or calls during a home outage","Extras such as Telekom Egészség and Da Vinci included"]},
+6:{z:"city",p:"Yellow tram on the riverside line",s:"Commuters standing, one watching a match on their phone.",pi:"Unlimited domestic 5G data on the move.",b:["Unlimited data in Hungary on 5G and 4G","Up to 475 Mbps on 5G","MobilPlusz Wi-Fi calling included"]},
+7:{z:"city",p:"Third-wave café",s:"Freelancers with laptops, someone taking a call by the window.",pi:"Your phone hops onto Telekom-Hotspot Wi-Fi by itself.",b:["Connects to Telekom-Hotspot automatically","Calls over Wi-Fi where signal is weak","Included with Net L"]},
+8:{z:"city",p:"Ruin bar on match night",s:"A crowd cheers a goal on the big screen in the courtyard.",pi:"TV made for public venues, so guests watch the match together.",b:["ALAP and EXTRA packages, 11 or 21 channels","HD where the network allows","Licence fee included in the monthly fee"]},
+9:{z:"city",p:"Office tower: security floor",s:"An analyst spots and stops an attack.",pi:"Managed IT security, and help meeting the NIS2 rules.",b:["Security services in monthly-fee packages","Support to comply with the EU NIS2 directive","Telekom MobileSecurity for staff phones"]},
+10:{z:"city",p:"Office tower: customer service",s:"Agents answer while an assistant handles simple questions.",pi:"Every customer channel in one inbox, with AI answering first.",b:["Email, SMS, Messenger, Viber and WhatsApp in one place","CoMind AI chat and voice assistants","Built for contact centres"]},
+11:{z:"city",p:"University lawn",s:"A student turns lecture notes into a summary.",pi:"Free AI tools inside the Telekom app.",b:["Included in the Telekom app at no cost","Tools from Perplexity, ElevenLabs and Picsart","Search, voice and image tools in one place"]},
+12:{z:"under",p:"Metro station",s:"Commuters tap through the gates under the city.",pi:"Tickets, parking and the vignette on your phone bill.",b:["Public transport tickets on your phone","Parking and motorway vignette too","Paid with your Telekom bill"]},
+13:{z:"under",p:"Basement techno club",s:"The crowd dances under a grid of lights.",pi:"Telekom's music programme for new electronic music.",b:["Part of Telekom since 2017 in Hungary","SZELEKTOR events","Club culture and new artists"]},
+14:{z:"under",p:"Data centre vault",s:"An engineer walks the cold aisle between server racks.",pi:"Cloud and servers with the data kept in Hungary.",b:["Virtual machines, storage and backup by the month","Azure-connected hybrid cloud run in Telekom's data centre","Telekom has used renewable electricity since 2016"]},
+15:{z:"under",p:"Wine cellar row",s:"A small winemaker packs webshop orders among the barrels.",pi:"Mobile and fixed for a small firm, in one bundle.",b:["Bundle discount on mobile and fixed services","Device and app credits","Made for small firms and sole traders"]},
+16:{z:"country",p:"Kádár-kocka garden",s:"Grandpa streams the radio by the cauldron at the end of the garden.",pi:"Wi-Fi that reaches the pergola and the summer kitchen.",b:["S, M or L: 2, 3 or 4 Telekom Wi-Fi Extra mesh units","Wi-Fi 6 and 6E devices","Wi-Fi asszisztencia setup and help included"]},
+17:{z:"country",p:"Kádár-kocka porch",s:"Grandpa talks to a doctor on video instead of driving to town.",pi:"See a doctor by phone or video.",b:["Consultations by phone and video","Provided with Teladoc Hungary","Included with Magenta 1"]},
+18:{z:"country",p:"Village shop",s:"The shopkeeper rings up bread for the post lady.",pi:"Keeps the till connected to the tax authority.",b:["Connects the online cash register to NAV","Kiskassza and Nagykassza versions","Made for small shops"]},
+19:{z:"country",p:"Farm field",s:"A farmer checks soil moisture from the tractor.",pi:"Connectivity for sensors and machines in the field.",b:["SIM connectivity for machines and sensors","NB-IoT for low-power, battery-run devices","Start small with the M2M Start package"]},
+20:{z:"leisure",p:"Neighbourhood football cage",s:"Kids play after school; a parent waits by the gate.",pi:"A kids' watch with its own eSIM.",b:["Calls and messages without a phone","eSIM built in","Parents stay in touch after practice"]},
+21:{z:"leisure",p:"Balaton and the sailing race",s:"Swimmers on the pier, sailboats racing past.",pi:"A private 5G network for your own site or event.",b:["Dedicated 4G/5G network on your premises","Coverage, capacity and latency set in the contract","Carried the 2026 Kékszalag live broadcast"]},
+22:{z:"leisure",p:"Thermal bath",s:"Old men at chess; a tourist's phone wobbles at the edge of the pool.",pi:"Insurance for your phone, tablet or watch.",b:["Covers phones, tablets and smartwatches","Eszközbiztosítás for TVs, laptops and consoles","Arranged through Telekom"]},
+23:{z:"leisure",p:"Airport departures",s:"A family heads off on holiday.",pi:"Travel insurance by the month, plus data outside the EU.",b:["Individual or family cover","Add-ons for world travel, flights, car and winter sports","5 GB data for 8 countries incl. Serbia, Turkey and Switzerland"]}
+}}};
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
+import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+{
+const L=STR.en, $=id=>document.getElementById(id);
+document.querySelectorAll("[data-s]").forEach(e=>{const v=L.ui[e.dataset.s];if(v)e.textContent=v});
+const app=$("app");
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;app.appendChild(R.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,1,.1,200);
+const HOME={p0:new THREE.Vector3(19,15,21),p:new THREE.Vector3(19,15,21),t:new THREE.Vector3(0,-.6,0)};
+cam.position.copy(HOME.p);
+const ctl=new OrbitControls(cam,R.domElement);
+ctl.target.copy(HOME.t);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=7;ctl.maxDistance=75;ctl.minPolarAngle=.15;ctl.maxPolarAngle=1.72;ctl.screenSpacePanning=true;
+
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new THREE.HemisphereLight(0xdfe9ff,0x8a7258,.55));
+const sun=new THREE.DirectionalLight(0xffd8a6,4.2);sun.position.set(13,15,5);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:50});sun.shadow.bias=-.0005;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xdfe8ff,.6);fill.position.set(-8,6,-10);scene.add(fill);
+
+const world=new THREE.Group();scene.add(world);
+const pick=[];const groups={};
+const matC={};const M=(c,o={})=>{const k=c+JSON.stringify(o);return matC[k]||(matC[k]=new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0,envMapIntensity:.22,...o}))};
+/* sketch coords: x→X, y→Z, z→up, block spans 0..12 */
+function geoB(w,h,d){const mn=Math.min(w,h,d);return mn>.12?new RoundedBoxGeometry(w,h,d,2,Math.min(.05,mn*.22)):new THREE.BoxGeometry(w,h,d)}
+function box(x,y,z,w,d,h,c,id,o){const m=new THREE.Mesh(geoB(w,h,d),typeof c==="object"?c:M(c,o));m.position.set(x+w/2-6,z+h/2,y+d/2-6);m.castShadow=h>.08;m.receiveShadow=true;add(m,id);return m}
+function add(m,id){if(id){m.userData.id=id;(groups[id]=groups[id]||[]).push(m);pick.push(m)}world.add(m);return m}
+function tex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function shade(hex,k){const c=new THREE.Color(hex);c.multiplyScalar(k);return "#"+c.getHexString()}
+let tseed=11;const trnd=()=>(tseed=tseed*16807%2147483647)/2147483647;
+function noise(g,W,H,n,a,dark){for(let i=0;i<n;i++){g.fillStyle=(trnd()<.5?"rgba(0,0,0,":"rgba(255,255,255,")+(a*trnd())+")";const s=1+trnd()*3;g.fillRect(trnd()*W,trnd()*H,s,s)}}
+function windows(c,fl,cols,wall,win){const lit=document.createElement("canvas");lit.width=lit.height=256;const lg=lit.getContext("2d");lg.fillStyle="#000";lg.fillRect(0,0,256,256);
+const t=tex(256,256,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,shade(wall,1.06));gr.addColorStop(1,shade(wall,.9));g.fillStyle=gr;g.fillRect(0,0,W,H);noise(g,W,H,2600,.09);
+const fh=H/fl,cw=W/cols;for(let r=0;r<fl;r++){g.fillStyle=shade(wall,.8);g.fillRect(0,r*fh,W,3);g.fillStyle=shade(wall,1.12);g.fillRect(0,r*fh+3,W,2);
+for(let i=0;i<cols;i++){const x=i*cw+cw*.24,y=r*fh+fh*.24,w=cw*.52,h=fh*.5;g.fillStyle=shade(wall,1.18);g.fillRect(x-3,y-3,w+6,h+6);const gl=g.createLinearGradient(x,y,x+w,y+h);gl.addColorStop(0,shade(win,1.5));gl.addColorStop(.55,win);gl.addColorStop(1,shade(win,.7));g.fillStyle=gl;g.fillRect(x,y,w,h);g.fillStyle=shade(wall,1.18);g.fillRect(x+w/2-1,y,2,h);g.fillRect(x,y+h*.38,w,2);g.fillStyle=shade(wall,.7);g.fillRect(x-4,y+h+3,w+8,3);
+if(trnd()<.3){lg.fillStyle="#ffcf8a";lg.fillRect(x,y,w,h)}}}});
+const lt=new THREE.CanvasTexture(lit);lt.colorSpace=THREE.SRGBColorSpace;t.userData.lit=lt;return t}
+function pat(w,h,draw,rx=1,ry=1){const t=tex(w,h,draw);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t}
+const grassT=pat(256,256,(g,W,H)=>{g.fillStyle="#6faa48";g.fillRect(0,0,W,H);for(let i=0;i<900;i++){g.fillStyle=["#5f9a3c","#7dbb55","#88c45e","#5a8f38"][i%4];g.globalAlpha=.5;g.beginPath();g.arc(trnd()*W,trnd()*H,1+trnd()*4,0,7);g.fill()}g.globalAlpha=1;noise(g,W,H,1500,.12)},4,4);
+const paveT=pat(256,256,(g,W,H)=>{g.fillStyle="#d4cec3";g.fillRect(0,0,W,H);noise(g,W,H,3000,.08);g.strokeStyle="rgba(0,0,0,.08)";g.lineWidth=1.5;for(let i=0;i<=W;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(W,i);g.stroke()}},6,3);
+const asphT=pat(256,128,(g,W,H)=>{g.fillStyle="#5d5c5a";g.fillRect(0,0,W,H);noise(g,W,H,4000,.18)},6,1);
+const soilT=pat(256,256,(g,W,H)=>{const b=["#7d583b","#6e4c33","#86613f","#5e412c","#73533a"];let y=0;while(y<H){const h=10+trnd()*30;g.fillStyle=b[Math.floor(trnd()*b.length)];g.fillRect(0,y,W,h+1);y+=h}for(let i=0;i<160;i++){g.fillStyle=trnd()<.5?"#9c8a74":"#4a3524";g.beginPath();g.ellipse(trnd()*W,trnd()*H,2+trnd()*5,1.5+trnd()*3,0,0,7);g.fill()}noise(g,W,H,2500,.12)},3,1);
+const tileT=pat(128,128,(g,W,H)=>{g.fillStyle="#b4452c";g.fillRect(0,0,W,H);for(let r=0;r<8;r++)for(let i=0;i<8;i++){g.fillStyle=shade("#b4452c",.85+trnd()*.3);g.beginPath();g.arc(i*16+(r%2)*8+8,r*16+14,8,Math.PI,0);g.fill()}noise(g,W,H,800,.1)},3,3);
+const zsolT=pat(128,128,(g,W,H)=>{g.fillStyle="#7a4a2a";g.fillRect(0,0,W,H);const cs=["#e8b52a","#2f7d55","#c9542e","#f2e3b5"];for(let r=0;r<8;r++)for(let i=0;i<8;i++){g.fillStyle=cs[(r+i*2)%4];const x=i*16+(r%2)*8,y=r*16;g.beginPath();g.moveTo(x+8,y);g.lineTo(x+16,y+8);g.lineTo(x+8,y+16);g.lineTo(x,y+8);g.fill()}noise(g,W,H,600,.12)},4,4);
+const folkT=pat(512,64,(g,W,H)=>{g.fillStyle="#16121a";g.fillRect(0,0,W,H);
+const ros=(x,y,r,c1,c2)=>{for(let k=0;k<8;k++){g.fillStyle=c1;g.beginPath();g.ellipse(x+Math.cos(k*Math.PI/4)*r*.6,y+Math.sin(k*Math.PI/4)*r*.6,r*.45,r*.28,k*Math.PI/4,0,7);g.fill()}g.fillStyle=c2;g.beginPath();g.arc(x,y,r*.42,0,7);g.fill();g.fillStyle="#ffd23a";g.beginPath();g.arc(x,y,r*.16,0,7);g.fill()};
+const leaf=(x,y,a)=>{g.fillStyle="#3c9a4a";g.beginPath();g.ellipse(x,y,9,4,a,0,7);g.fill()};
+const tul=(x,y)=>{g.fillStyle="#2a6ad1";g.beginPath();g.moveTo(x-8,y+6);g.lineTo(x-9,y-6);g.lineTo(x-3,y-1);g.lineTo(x,y-9);g.lineTo(x+3,y-1);g.lineTo(x+9,y-6);g.lineTo(x+8,y+6);g.fill()};
+for(let i=0;i<4;i++){const x=i*128+64;ros(x,32,22,"#e20074","#c4162e");leaf(x-34,24,-.5);leaf(x-34,42,.5);leaf(x+34,24,.5);leaf(x+34,42,-.5);tul(x-56,34);tul(x+56,34)}
+g.fillStyle="#e20074";g.fillRect(0,0,W,3);g.fillRect(0,H-3,W,3)});
+
+/* block body */
+box(0,0,-3,12,12,2.65,new THREE.MeshStandardMaterial({map:soilT,roughness:.95,envMapIntensity:.2}));
+box(0,0,-.35,12,12,.35,new THREE.MeshStandardMaterial({map:grassT,roughness:.95,envMapIntensity:.2}));
+[[0,-.012,12,.01],[0,12.002,12,.01],[-.012,0,.01,12],[12.002,0,.01,12]].forEach(([x,y,w,d])=>{const t=folkT.clone();t.needsUpdate=true;t.repeat.set(Math.max(w,d)/2.4,1);const m=new THREE.Mesh(new THREE.BoxGeometry(w,.26,d),new THREE.MeshStandardMaterial({map:t,roughness:.6,envMapIntensity:.3}));m.position.set(x+w/2-6,-.6+.13,y+d/2-6);world.add(m)});
+/* city ground and road */
+box(0,0,0,12,6.6,.04,new THREE.MeshStandardMaterial({map:paveT,roughness:.9,envMapIntensity:.25}));
+box(0,3.55,0,12,.8,.06,new THREE.MeshStandardMaterial({map:asphT,roughness:.85,envMapIntensity:.2}));
+for(let i=0;i<12;i++)box(i+.2,3.92,.06,.5,.06,.01,"#f4f1e8");
+box(0,3.62,.06,12,.05,.03,"#9c9890");box(0,4.21,.06,12,.05,.03,"#9c9890");
+
+/* 1 & 2 bérház: four wings round a courtyard, top floor separate */
+const ber=M("#e0ad4e"),berT=M("#d49b3c"),wB=windows(0,3,4,"#e0ad4e","#5b4a3a");
+const berMat=new THREE.MeshStandardMaterial({map:wB,roughness:.9});
+[[0,0,3,.8],[0,2.2,3,.8],[0,.8,.8,1.4],[2.2,.8,.8,1.4]].forEach(([x,y,w,d])=>{box(x,y,0,w,d,2.4,berMat,1);box(x,y,2.4,w,d,.8,berT,2);0});
+box(.8,.8,0,1.4,1.4,.05,"#b9b2a6",1);
+box(1.2,1.2,.05,.25,.25,.5,"#4f8a3a",1);
+/* 9 & 10 office tower */
+const glass=new THREE.MeshStandardMaterial({map:windows(0,8,5,"#6f9fb6","#c9e6f2"),roughness:.3,metalness:.1});
+box(3.4,0,0,1.8,1.8,3,glass,10);box(3.4,0,3,1.8,1.8,3,new THREE.MeshStandardMaterial({map:windows(0,8,5,"#5d8ba3","#d8f0fb"),roughness:.3,metalness:.1}),9);
+box(4.2,.8,6.1,.1,.1,.7,"#cccccc",9);
+/* 3,4,5 lakótelep slab */
+const panel=c=>new THREE.MeshStandardMaterial({map:windows(0,3,6,c,"#5c6670"),roughness:.9});
+box(5.8,0,0,1.4,2.6,1.66,panel("#e9d8bf"),3);box(5.8,0,1.66,1.4,2.6,1.66,panel("#cfe0d6"),4);box(5.8,0,3.32,1.4,2.6,1.68,panel("#f0c9b8"),5);
+box(5.75,-.02,5,1.5,2.64,.1,"#8a8580",5);
+/* 7 café, 8 ruin bar */
+box(8,.2,0,1,1.6,1.4,new THREE.MeshStandardMaterial({map:windows(0,2,3,"#8e6f58","#f3e3c4"),roughness:.8}),7);
+box(8.1,1.8,0,.8,.3,.04,"#3d6b4a",7);
+box(9,.2,0,1,1.6,1.4,new THREE.MeshStandardMaterial({map:windows(0,2,3,"#a9523c","#3a2e2a"),roughness:.9}),8);
+const tv=new THREE.Mesh(new THREE.PlaneGeometry(.8,.45),new THREE.MeshBasicMaterial({map:tex(160,90,(g,W,H)=>{g.fillStyle="#2f8a3a";g.fillRect(0,0,W,H);g.strokeStyle="#fff";g.lineWidth=3;g.strokeRect(6,6,W-12,H-12);g.beginPath();g.moveTo(W/2,6);g.lineTo(W/2,H-6);g.stroke();g.beginPath();g.arc(W/2,H/2,14,0,7);g.stroke();g.fillStyle="#111";g.fillRect(4,4,52,16);g.fillStyle="#fff";g.font="bold 12px sans-serif";g.fillText("2 – 1",12,16)})}));
+tv.position.set(9.5-6,.85,1.81-6);add(tv,8);
+for(let i=0;i<4;i++)box(9.1+i*.22,1.85,0,.12,.12,.3,"#e4b04a",8);
+/* 22 bath */
+box(10.2,.3,0,1.6,2.6,1.2,new THREE.MeshStandardMaterial({map:windows(0,2,5,"#efc24a","#4d6a7a"),roughness:.8}),22);box(10.45,.65,1.2,1.1,1.9,.06,"#7fd3e0",22);
+/* 6 tram */
+const tram=new THREE.Group();
+const tb=new THREE.Mesh(new THREE.BoxGeometry(3,.55,.5),new THREE.MeshStandardMaterial({map:windows(0,1,10,"#ffcc1a","#3a4650"),roughness:.6}));tb.position.y=.4;tb.castShadow=true;
+const tr=new THREE.Mesh(new THREE.BoxGeometry(3.02,.06,.52),M("#e6e6e6"));tr.position.y=.69;
+tram.add(tb,tr);tb.userData.id=6;tr.userData.id=6;groups[6]=[tb,tr];pick.push(tb,tr);
+tram.position.set(0,0,3.95-6);world.add(tram);
+for(let i=0;i<5;i++)box(i*2.6+.6,3.6,0,.06,.06,1.2,"#555");
+/* 11 university */
+box(.3,4.8,0,2.4,1.6,2,new THREE.MeshStandardMaterial({map:windows(0,3,6,"#d6cfc3","#6a6058"),roughness:.9}),11);
+box(.25,4.75,2,2.5,1.7,.12,"#8b8378",11);{const r=new THREE.Mesh(new THREE.ConeGeometry(1,1,4,1),new THREE.MeshStandardMaterial({map:zsolT,roughness:.35,metalness:.1,envMapIntensity:.8}));r.rotation.y=Math.PI/4;r.scale.set(2.5/1.414,.75,1.7/1.414);r.geometry.rotateY(0);r.position.set(1.5-6,2.12+.375,5.6-6);r.castShadow=true;add(r,11)}
+box(.3,6.4,0,2.4,.5,.04,"#79b85a",11);
+/* 20 football cage */
+box(3.2,4.8,0,3.2,2,.05,"#3f9b4a",20);
+const lines=M("#ffffff");[[3.35,4.95,2.9,.04],[3.35,6.61,2.9,.04],[3.35,4.95,.04,1.7],[6.21,4.95,.04,1.7],[4.78,4.95,.04,1.7]].forEach(([x,y,w,d])=>box(x,y,.05,w,d,.01,lines,20));
+[[3.2,4.8],[6.36,4.8],[3.2,6.76],[6.36,6.76]].forEach(([x,y])=>box(x,y,0,.05,.05,.8,"#444",20));
+/* 23 airport */
+box(7,4.8,0,4.6,1.8,1.4,new THREE.MeshStandardMaterial({color:"#9cc8dc",roughness:.15,metalness:.1,envMapIntensity:.5,transparent:true,opacity:.88}),23);
+box(8.6,6.55,0,1.2,.3,.9,"#2a3a48",23);
+
+/* countryside */
+box(0,7,0,4.2,4.6,.05,new THREE.MeshStandardMaterial({map:grassT,color:"#d8ffc0",roughness:.95,envMapIntensity:.2}),16);
+for(let i=0;i<4;i++)box(.3+i*.85,9.6,.05,.5,1.7,.06,"#5e8f3c",16);
+box(3,7.6,.05,1.1,1.1,.05,"#b9a58a",16);
+[[3.05,7.65],[3.95,7.65],[3.05,8.55],[3.95,8.55]].forEach(([x,y])=>box(x,y,.05,.08,.08,1,"#6b4a33",16));
+box(3,7.6,1.05,1.1,1.1,.08,"#4c8c34",16);
+box(.2,7.1,0,.6,.6,.6,"#e8ddc8",16);
+function tree(x,y,s,id){box(x-.04,y-.04,0,.08,.08,.5*s,"#6b4a33",id);[[0,0,.78,.38,"#3f8a3a"],[.16,.08,.68,.28,"#4c9a40"],[-.14,.1,.7,.3,"#367a33"],[0,-.14,.92,.26,"#5aa64a"]].forEach(([dx,dy,dz,r,c])=>{const t=new THREE.Mesh(new THREE.IcosahedronGeometry(r*s,1),M(c));t.position.set(x+dx*s-6,dz*s,y+dy*s-6);t.scale.y=.85;t.castShadow=true;add(t,id)})}
+tree(3.6,10.6,1,16);tree(.5,10.9,1.1,16);tree(2.6,7.2,.9,16);tree(11.4,4.4,.8);tree(.2,3.2,.7);
+/* 17 kádár-kocka house */
+box(.8,7.5,0,1.6,1.6,1.3,new THREE.MeshStandardMaterial({map:windows(0,1,3,"#e6a58c","#4b5a66"),roughness:.9}),17);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(1.2,.9,4),new THREE.MeshStandardMaterial({map:tileT,roughness:.75,envMapIntensity:.3}));roof.rotation.y=Math.PI/4;roof.position.set(1.6-6,1.75,8.3-6);roof.castShadow=true;add(roof,17);
+box(1.2,9.1,0,.8,.35,.25,"#c9c2b6",17);
+/* fence */
+for(let i=0;i<21;i++)box(i*.2,11.55,0,.04,.04,.35,"#7a7a7a",16);
+/* 18 village shop + church spire */
+box(4.6,7.2,0,1.6,1.2,1,new THREE.MeshStandardMaterial({map:windows(0,1,3,"#ece6d6","#7fa7b8"),roughness:.9}),18);
+box(4.55,7.15,1,1.7,1.3,.08,"#7d7365",18);box(4.8,8.45,0,.8,.18,.2,"#8b5a3c",18);
+box(6.6,7.2,0,.7,.7,1.6,"#f2eee6");
+/* 19 farm */
+box(4.2,8.7,0,3.8,3.3,.05,"#e3c24a",19);for(let i=0;i<4;i++)box(4.25+i*.95,8.75,.05,.45,3.2,.08,"#c9a030",19);
+box(6.05,9.68,.12,.62,.3,.24,"#c93a22",19);box(6.05,9.7,.36,.2,.26,.06,"#c93a22",19);box(6.4,9.66,.36,.26,.34,.32,"#2e3a44",19,{roughness:.2,metalness:.3});box(6.37,9.63,.68,.32,.4,.04,"#c93a22",19);box(6.12,9.78,.36,.03,.03,.2,"#333",19);[[6.5,9.6,.18],[6.5,10.04,.18],[6.15,9.64,.1],[6.15,10,.1]].forEach(([x,y,r])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.1,16),M("#222"));w.rotation.x=Math.PI/2;w.position.set(x-6,r,y-6);w.castShadow=true;add(w,19);const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.5,r*.5,.11,10),M("#e0b030"));h.rotation.x=Math.PI/2;h.position.copy(w.position);add(h,19)});
+[[5,9.3],[7.2,11.2]].forEach(([x,y])=>{box(x,y,0,.05,.05,.6,"#888",19);box(x-.05,y-.05,.6,.15,.15,.08,"#e20074",19)});
+box(7.6,8.9,0,.06,.06,1.5,"#666");box(7.4,8.7,1.5,.45,.45,.12,"#7a5a3a");
+/* 21 Balaton */
+const waterN=pat(256,256,(g,W,H)=>{g.fillStyle="#8080ff";g.fillRect(0,0,W,H);for(let i=0;i<500;i++){g.fillStyle=`rgba(${100+trnd()*60|0},${100+trnd()*60|0},255,.35)`;g.beginPath();g.ellipse(trnd()*W,trnd()*H,6+trnd()*14,2+trnd()*3,0,0,7);g.fill()}},3,4);waterN.colorSpace=THREE.NoColorSpace;
+const water=new THREE.MeshStandardMaterial({color:"#1f9fae",roughness:.3,metalness:0,envMapIntensity:.45,normalMap:waterN,normalScale:new THREE.Vector2(.35,.35)});
+box(8.3,7,0,3.7,5,.06,water,21);
+box(8.5,10.5,.06,1.8,.25,.06,"#a07a4f",21);
+const boat=new THREE.Group();const hull=new THREE.Mesh(new THREE.BoxGeometry(.8,.15,.3),M("#f4f4f4"));const sail=new THREE.Mesh(new THREE.ConeGeometry(.35,1.1,3),M("#ffffff"));sail.position.y=.65;sail.scale.z=.15;hull.castShadow=sail.castShadow=true;boat.add(hull,sail);boat.position.set(10.4-6,.15,9-6);[hull,sail].forEach(m=>{m.userData.id=21;pick.push(m)});groups[21].push(hull,sail);world.add(boat);
+for(let i=0;i<8;i++)box(8.3+Math.random()*.3,7.1+i*.6,0,.06,.06,.4,"#6d8f3a",21);
+
+/* cut faces: rooms seen through the side */
+function face(axis,a0,a1,z0,z1,t,id){const w=a1-a0,h=z1-z0;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35,roughness:.8}));
+if(axis==="x"){m.rotation.y=Math.PI/2;m.position.set(6.012,z0+h/2,a0+w/2-6)}else{m.position.set(a0+w/2-6,z0+h/2,6.012)}add(m,id);return m}
+face("x",.3,3.6,-2.8,-.6,tex(330,220,(g,W,H)=>{g.fillStyle="#1e1530";g.fillRect(0,0,W,H);for(let i=0;i<14;i++){g.fillStyle=["#e20074","#4fd8ff","#ffcc1a"][i%3];g.fillRect(12+i*22,14,12,8)}for(let i=0;i<26;i++){g.fillStyle="#120d1e";const x=20+i*11.5,h=40+(i*37%25);g.beginPath();g.arc(x,H-h-14,7,0,7);g.fill();g.fillRect(x-6,H-h-8,12,h)}g.fillStyle="#333";g.fillRect(W/2-40,H-80,80,30);g.fillStyle="#e20074";g.globalAlpha=.25;g.beginPath();g.moveTo(W/2,20);g.lineTo(W/2-120,H);g.lineTo(W/2+120,H);g.fill()}),13);
+const metroT=tex(410,220,(g,W,H)=>{g.fillStyle="#bdb7ad";g.fillRect(0,0,W,H);g.fillStyle="#a39d93";for(let i=0;i<W;i+=40)g.fillRect(i,0,2,H*.7);g.fillStyle="#8d887f";g.fillRect(0,H-36,W,36);g.fillStyle="#f2f0ea";g.fillRect(0,H-46,W,10);g.fillStyle="#2e7d4f";g.fillRect(W/2-60,24,120,26);g.fillStyle="#fff";g.font="bold 16px sans-serif";g.textAlign="center";g.fillText("M4",W/2,43)});
+face("x",3.9,8,-2.8,-.6,metroT,12);
+const train=new THREE.Mesh(new THREE.BoxGeometry(.08,.62,1.6),new THREE.MeshStandardMaterial({map:windows(0,1,6,"#2f6fb5","#cfe6f5"),roughness:.5}));
+train.position.set(6.05,-2.25,0);train.userData.id=12;groups[12].push(train);pick.push(train);world.add(train);
+const dcT=tex(340,220,(g,W,H)=>{g.fillStyle="#0f1720";g.fillRect(0,0,W,H);for(let i=0;i<7;i++){g.fillStyle="#1f2b38";g.fillRect(14+i*46,24,34,H-48);for(let r=0;r<16;r++){g.fillStyle=(i*7+r*3)%5?"#2a3b52":(r%2?"#38e07b":"#4fd8ff");g.fillRect(19+i*46,30+r*10,24,4)}}g.fillStyle="#e20074";g.fillRect(0,H-6,W,6)});
+const dc=face("x",8.3,11.7,-2.8,-.6,dcT,14);
+face("z",.4,3.6,-2.4,-.6,tex(320,180,(g,W,H)=>{g.fillStyle="#7a5539";g.fillRect(0,0,W,H);for(let i=0;i<3;i++){const x=20+i*100;g.fillStyle="#f1ece0";g.fillRect(x,30,80,H-30);g.fillStyle="#4a2f1c";g.beginPath();g.moveTo(x+22,H);g.lineTo(x+22,80);g.arc(x+40,80,18,Math.PI,0);g.lineTo(x+58,H);g.fill();g.fillStyle="#8b5a2b";g.beginPath();g.arc(x+40,H-20,12,0,7);g.fill()}}),15);
+/* fibre line along the cut face */
+box(3.8,11.99,-.78,8.2,.03,.05,"#e20074",0,{emissive:"#e20074",emissiveIntensity:1.2});
+box(11.99,0,-.68,.03,12,.05,"#e20074",0,{emissive:"#e20074",emissiveIntensity:1.2});
+
+/* ---------- detail ---------- */
+function cyl(x,y,z,r,h,c,id,seg=8){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),typeof c==="object"?c:M(c));m.position.set(x-6,z+h/2,y-6);m.castShadow=true;return add(m,id)}
+function inst(geo,mat,list,id){const im=new THREE.InstancedMesh(geo,mat,list.length);const o=new THREE.Object3D();list.forEach((p,i)=>{o.position.set(p[0]-6,p[2],p[1]-6);o.rotation.set(0,p[3]||0,0);o.scale.setScalar(p[4]||1);o.updateMatrix();im.setMatrixAt(i,o.matrix);if(p[5])im.setColorAt(i,new THREE.Color(p[5]))});im.castShadow=true;im.receiveShadow=true;world.add(im);if(id){im.userData.id=id;groups[id].push(im);pick.push(im)}return im}
+const dark=M("#33302c");
+/* bérház: gang railings on the courtyard side, gate, laundry */
+for(let f=1;f<4;f++){const z=f*.8-.02;[[.8,.78,1.4,.03],[.8,2.19,1.4,.03],[.78,.8,.03,1.4],[2.19,.8,.03,1.4]].forEach(([x,y,w,d])=>box(x,y,z,w,d,.12,dark,f<3?1:2))}
+box(1.25,2.98,0,.5,.05,.6,"#5a3a22",1);
+box(.95,1.5,.55,1.1,.01,.01,"#eeeeee",1);[[1.1,"#e20074"],[1.4,"#4fa3e0"],[1.7,"#ffffff"]].forEach(([x,c])=>box(x,1.49,.38,.16,.02,.16,c,1));
+/* tower canopy and entrance */
+box(3.9,1.8,.6,.8,.35,.06,"#e9ecef",10);box(4.05,1.79,0,.5,.02,.55,"#203040",10);
+/* lakótelep balconies and dishes */
+for(let f=0;f<6;f++)for(let i=0;i<3;i++){const z=.35+f*.83,y=.25+i*.8;box(7.2,y,z,.18,.5,.04,"#d9d4cc",f<2?3:f<4?4:5);box(7.36,y,z,.02,.5,.22,"#d9d4cc",f<2?3:f<4?4:5);if((f+i)%3===0){const d=new THREE.Mesh(new THREE.CircleGeometry(.09,12),M("#f2f2f2",{side:THREE.DoubleSide}));d.position.set(7.33-6,z+.42,y+.25-6);d.rotation.y=Math.PI/2.4;add(d,f<2?3:f<4?4:5)}}
+/* café awning and terrace */
+box(7.85,.5,1,.15,1.1,.05,"#3d6b4a",7);
+for(let i=0;i<2;i++){cyl(8.25+i*.45,2,0,.1,.03,"#fafafa",7);box(8.24+i*.45,1.99,0,.02,.02,.24,dark,7);box(8.2+i*.45,1.99,.24,.1,.02,.02,"#fafafa",7)}
+/* ruin bar: fairy lights, half car, tables */
+const bulbs=[];for(let i=0;i<14;i++){const t=i/13;bulbs.push([9.05+t*.9,2.55,.95+Math.sin(t*Math.PI)*-.25+.25])}
+inst(new THREE.SphereGeometry(.03,6,4),new THREE.MeshStandardMaterial({color:"#fff3b0",emissive:"#ffd76a",emissiveIntensity:1.4}),bulbs,8);
+box(9.02,2.55,0,.03,.03,1.2,dark,8);box(9.95,2.55,0,.03,.03,1.2,dark,8);
+box(9.55,2.75,0,.45,.22,.18,"#7fb3d9",8);box(9.65,2.76,.18,.25,.2,.1,"#9fc8e6",8);
+/* bath: columns + chess boards */
+for(let i=0;i<5;i++)cyl(10.25,.45+i*.55,0,.05,1.15,"#fff4d6",22,6);
+box(10.6,1.3,1.26,.2,.2,.02,"#222",22);box(10.95,1.9,1.26,.2,.2,.02,"#222",22);
+/* tram stop */
+box(5.3,3.3,0,.6,.18,.05,"#bfbfbf",6);box(5.3,3.28,.45,.6,.2,.04,"#e20074",6);box(5.32,3.3,0,.03,.03,.45,dark,6);box(5.85,3.3,0,.03,.03,.45,dark,6);
+/* uni: columns, steps */
+for(let i=0;i<6;i++)cyl(.55+i*.38,6.45,0,.06,1.6,"#efe9df",11,6);box(.3,6.4,1.6,2.4,.12,.12,"#d6cfc3",11);box(.4,6.4,0,2.2,.25,.06,"#c9c1b5",11);
+/* football goals + ball */
+[[3.3,5.8],[6.3,5.8]].forEach(([x,y])=>{box(x,y-.35,0,.04,.04,.3,"#fff",20);box(x,y+.31,0,.04,.04,.3,"#fff",20);box(x,y-.35,.3,.04,.7,.04,"#fff",20)});
+const ball=cyl(4.8,5.8,.05,.05,.1,"#ffffff",20,10);
+/* airport: board + control tower + small plane */
+const board=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.35),new THREE.MeshBasicMaterial({map:tex(240,70,(g,W,H)=>{g.fillStyle="#101820";g.fillRect(0,0,W,H);g.font="bold 13px monospace";["LONDON    10:40","ISTANBUL  11:15","BEOGRÁD   11:50"].forEach((s,i)=>{g.fillStyle=i===1?"#ffcc1a":"#e8eef2";g.fillText(s,10,20+i*18)})})}));
+board.position.set(9.2-6,1.05,6.61-6);add(board,23);
+cyl(11.3,5.1,1.52,.12,.9,"#e8eef2",23);box(11.1,4.9,2.42,.4,.4,.2,"#6fa8c8",23);
+const plane=new THREE.Group();const fus=new THREE.Mesh(new THREE.CylinderGeometry(.09,.07,1.4,10),M("#f4f6f8"));fus.rotation.z=Math.PI/2;const wing=new THREE.Mesh(new THREE.BoxGeometry(.35,.02,1.3),M("#dfe4e8"));const tail=new THREE.Mesh(new THREE.BoxGeometry(.2,.3,.02),M("#e20074"));tail.position.set(-.62,.17,0);plane.add(fus,wing,tail);plane.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.id=23;groups[23].push(m);pick.push(m)}});world.add(plane);
+/* street lamps along the road */
+for(let i=0;i<6;i++){box(.5+i*2.2,3.42,0,.04,.04,.9,dark);box(.5+i*2.2,3.42,.9,.04,.2,.03,dark)}
+/* Kádár-kocka: solar panels, steps, summer kitchen, cauldron, dog house */
+const sol=M("#24344a",{roughness:.3,metalness:.4});
+[[1,7.85],[1.35,7.85]].forEach(([x,y])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.3,.02,.45),sol);p.position.set(x+.15-6,1.62,y+.25-6);p.rotation.z=.5;add(p,17)});
+box(.2,7.1,.6,.6,.6,.05,"#9b3a26",16);
+cyl(2.9,10.9,.05,.08,.12,"#222",16,8);[[2.8,10.8],[3,10.8],[2.9,11]].forEach(([x,y])=>box(x,y,.05,.02,.02,.35,dark,16));
+box(.3,8.4,.05,.25,.25,.2,"#8b5a3c",16);
+/* vegetable rows */
+inst(new THREE.SphereGeometry(.07,6,4),M("#3e7d2c"),Array.from({length:40},(_,i)=>[.55+(i%4)*.85+((i>>2)%2)*.1,9.7+Math.floor(i/4)*.16,.12,0,1]),16);
+inst(new THREE.SphereGeometry(.035,6,4),M("#d63a22"),Array.from({length:20},(_,i)=>[.6+(i%4)*.85,9.75+Math.floor(i/4)*.32,.2]),16);
+/* shop bench, crates, bus shelter */
+box(4.7,8.5,0,.5,.12,.15,"#8b5a3c",18);box(5.5,8.45,0,.2,.15,.15,"#d9a441",18);box(5.72,8.45,0,.2,.15,.15,"#d9a441",18);
+/* sunflowers */
+const sf=[];for(let r=0;r<4;r++)for(let i=0;i<10;i++){const x=4.42+r*.95,y=8.95+i*.3;if(x>5.9&&x<6.9&&y>9.4&&y<10.2)continue;sf.push([x,y,.08])}
+inst(new THREE.CylinderGeometry(.015,.015,.35,4),M("#4f7f2a"),sf.map(p=>[p[0],p[1],.25]),19);
+const hd=inst(new THREE.CylinderGeometry(.08,.08,.03,8),M("#f2c21b"),sf.map(p=>[p[0],p[1],.44]),19);
+/* Balaton strand, umbrellas, reeds, more boats */
+box(8.3,7,0,.6,3,.07,"#e9d9a8",21);
+[[8.55,7.4,"#e20074"],[8.6,8.3,"#4fa3e0"],[8.5,9.2,"#ffcc1a"]].forEach(([x,y,c])=>{box(x,y,0,.02,.02,.4,dark,21);const u=new THREE.Mesh(new THREE.ConeGeometry(.22,.12,8),M(c));u.position.set(x-6,.46,y-6);u.castShadow=true;add(u,21)});
+inst(new THREE.CylinderGeometry(.012,.012,.4,3),M("#6d8f3a"),Array.from({length:40},(_,i)=>[11.2+(i%5)*.15,10.6+Math.floor(i/5)*.17,.2]),21);
+const boat2=boat.clone();boat2.position.set(9.6-6,.15,8-6);boat2.scale.setScalar(.8);world.add(boat2);
+/* more trees */
+[[11.6,6.8,.7],[6.6,6.8,.6],[2.9,4.5,.6],[.2,6.6,.7],[7.8,7.6,.6]].forEach(([x,y,s])=>tree(x,y,s));
+
+/* ---------- people ---------- */
+const SK=["#f1c7a5","#e0ac83","#c68b62","#8d5a3b","#f6d8bf"],SH=["#e20074","#2b6cb0","#f2c21b","#2f8a3a","#ffffff","#7a4fa0","#ee6b3b","#20262e","#4fa3e0","#c93a22"];
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const P=[];/* {path:[[x,y,z]...], sp, ph, kind: walk|idle|cheer|run|swim|sit} */
+const walk=(pts,n,sp=.35)=>{for(let i=0;i<n;i++)P.push({k:"walk",path:pts,sp:sp*(.8+rnd()*.4),ph:rnd()})};
+const idle=(x,y,z=0,k="idle")=>P.push({k,path:[[x,y,z]],ph:rnd()*6});
+walk([[1,1,.05],[2,1,.05],[2,2,.05],[1,2,.05]],2,.2);
+walk([[.2,3.35,0],[11.8,3.35,0]],4);walk([[11.8,4.55,0],[.2,4.55,0]],3);
+walk([[3.4,1.95,0],[5.2,1.95,0],[5.2,3.1,0],[3.4,3.1,0]],2,.3);
+idle(8.25,2.18,0,"sit");idle(8.7,2.18,0,"sit");
+for(let i=0;i<6;i++)idle(9.15+(i%3)*.3,2.05+Math.floor(i/3)*.25,0,"cheer");
+idle(5.5,3.4);idle(5.7,3.45);
+idle(.8,6.75,0,"sit");idle(1.4,6.8,0,"sit");walk([[.4,6.95,0],[2.6,6.95,0]],1,.25);
+for(let i=0;i<6;i++)P.push({k:"run",c:[4.8,5.8],r:[1.2,.65],ph:i*1.05,sp:.7+rnd()*.5});
+walk([[7.1,6.85,0],[11.5,6.85,0]],3,.3);walk([[11.5,6.95,0],[7.1,6.95,0]],2,.3);
+idle(2.9,10.6,.05);idle(3.5,8.1,.05,"sit");idle(1.4,9.3,0);
+walk([[4.9,8.75,0],[6.9,8.4,0],[6.9,7.05,0]],2,.22);
+idle(6.4,10.2,0);
+idle(8.7,10.62,.12,"sit");idle(9.2,10.62,.12,"sit");
+for(let i=0;i<4;i++)P.push({k:"swim",path:[[9.3+i*.5,8.6+rnd()*1.4,-.12]],ph:rnd()*6});
+idle(8.5,7.8,.07,"sit");idle(8.55,8.7,.07);
+idle(10.7,1.35,1.02,"sit");idle(10.9,1.55,1.02,"sit");idle(11.05,1.75,1.02,"sit");idle(11.2,1.95,1.02,"sit");
+P.forEach(p=>{p.sk=SK[Math.floor(rnd()*SK.length)];p.sh=SH[Math.floor(rnd()*SH.length)];
+ if(p.path&&p.path.length>1){p.len=[];let L=0;const pts=p.path.length>2?[...p.path,p.path[0]]:[...p.path,...p.path.slice().reverse().slice(1)];p.pts=pts;for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);p.len.push(d);L+=d}p.L=L}});
+const N=P.length;
+const bodyG=new THREE.CapsuleGeometry(.065,.15,3,8);bodyG.translate(0,.14,0);
+const headG=new THREE.SphereGeometry(.06,10,8);headG.translate(0,.33,0);
+const legG=new THREE.BoxGeometry(.1,.1,.08);legG.translate(0,.05,0);
+const bodies=new THREE.InstancedMesh(bodyG,new THREE.MeshStandardMaterial({roughness:.7}),N);
+const heads=new THREE.InstancedMesh(headG,new THREE.MeshStandardMaterial({roughness:.8}),N);
+const legs=new THREE.InstancedMesh(legG,new THREE.MeshStandardMaterial({color:"#2d3540",roughness:.8}),N);
+P.forEach((p,i)=>{bodies.setColorAt(i,new THREE.Color(p.sh));heads.setColorAt(i,new THREE.Color(p.sk))});
+[bodies,heads,legs].forEach(m=>{m.castShadow=true;m.frustumCulled=false;world.add(m)});
+const po=new THREE.Object3D();
+function people(t){P.forEach((p,i)=>{let x,y,z=0,bob=0,rot=0,s=1;
+ if(p.k==="walk"){let d=((t*p.sp+p.ph*p.L)%p.L);let j=0;while(d>p.len[j]){d-=p.len[j];j++}const a=p.pts[j],b=p.pts[j+1],f=d/p.len[j];x=a[0]+(b[0]-a[0])*f;y=a[1]+(b[1]-a[1])*f;z=a[2];bob=Math.abs(Math.sin(t*9+i))*.025;rot=Math.atan2(b[0]-a[0],b[1]-a[1])}
+ else if(p.k==="run"){const a=t*p.sp+p.ph;x=p.c[0]+Math.sin(a)*p.r[0]*Math.cos(a*.37);y=p.c[1]+Math.sin(a*1.7)*p.r[1];z=.05;bob=Math.abs(Math.sin(t*13+i))*.035}
+ else{[x,y,z]=p.path[0];if(p.k==="cheer")bob=Math.max(0,Math.sin(t*4+p.ph))*.08;if(p.k==="sit")s=.8;if(p.k==="swim"){bob=Math.sin(t*2+p.ph)*.02;x+=Math.sin(t*.3+p.ph)*.25}if(p.k==="idle")rot=Math.sin(t*.4+p.ph)*.8}
+ po.position.set(x-6,z+bob,y-6);po.rotation.set(0,rot,0);po.scale.set(1,s,1);po.updateMatrix();bodies.setMatrixAt(i,po.matrix);heads.setMatrixAt(i,po.matrix);
+ po.scale.set(1,p.k==="sit"||p.k==="swim"?.01:1,1);po.updateMatrix();legs.setMatrixAt(i,po.matrix)});
+ bodies.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=legs.instanceMatrix.needsUpdate=true;
+ ball.position.set(4.8-6+Math.sin(t*1.1)*1.1,.1+Math.abs(Math.sin(t*3))*.15,5.8-6+Math.sin(t*1.9)*.5);
+ plane.position.set(11.9-6-((t*1.2)%14),1.8+Math.max(0,((t*1.2)%14)-4)*.35,6.1-6);plane.visible=((t*1.2)%14)<9;
+ boat2.position.x=9.6-6+Math.cos(t*.35)*.6;
+}
+
+/* ---------- shape pass: roofs, domes, relief, nature, island ---------- */
+function hroof(x,y,w,d,z,h,mat,id,ins,ov=.06){x-=ov;y-=ov;w+=2*ov;d+=2*ov;const i=ins===undefined?Math.min(w,d)/2:Math.min(ins,w/2,d/2);
+const A=[x,y],B=[x+w,y],C=[x+w,y+d],D=[x,y+d],a=[x+i,y+i],b=[x+w-i,y+i],c=[x+w-i,y+d-i],dd=[x+i,y+d-i];
+const P=(p,zz)=>[p[0]-6,zz,p[1]-6];const v=[];const q=(p1,p2,p3,p4,z1,z2)=>{v.push(...P(p1,z1),...P(p2,z1),...P(p3,z2),...P(p1,z1),...P(p3,z2),...P(p4,z2))};
+q(B,A,a,b,z,z+h);q(C,B,b,c,z,z+h);q(D,C,c,dd,z,z+h);q(A,D,dd,a,z,z+h);
+if(w-2*i>.01&&d-2*i>.01)v.push(...P(a,z+h),...P(dd,z+h),...P(c,z+h),...P(a,z+h),...P(c,z+h),...P(b,z+h));
+const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));const uv=[];for(let k=0;k<v.length;k+=3)uv.push(v[k]*.8+(v[k+1]*.8),v[k+2]*.8+(v[k+1]*.8));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;mat.side=THREE.DoubleSide;return add(m,id)}
+const tileM=()=>new THREE.MeshStandardMaterial({map:tileT,roughness:.75,envMapIntensity:.25});
+const slateM=new THREE.MeshStandardMaterial({color:"#55606a",roughness:.6,envMapIntensity:.4});
+const copper=new THREE.MeshStandardMaterial({color:"#5fa08a",roughness:.45,metalness:.35,envMapIntensity:.6});
+function dome(x,y,z,r,mat,id,onion){const pts=[];for(let i=0;i<=16;i++){const t=i/16;let rr,hh;if(onion){rr=r*(Math.sin(t*Math.PI*.95)*1.15*(1-t*.55));hh=t*r*2.2}else{rr=r*Math.cos(t*Math.PI/2);hh=r*Math.sin(t*Math.PI/2)*1.05}pts.push(new THREE.Vector2(Math.max(rr,.001),hh))}
+const m=new THREE.Mesh(new THREE.LatheGeometry(pts,20),mat);m.position.set(x-6,z,y-6);m.castShadow=true;add(m,id);const top=onion?r*2.2:r*1.05;cyl(x,y,z+top,.015,r*.9,"#c9a64a",id,6);const ball=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),M("#d9b85a",{metalness:.6,roughness:.3}));ball.position.set(x-6,z+top+r*.9,y-6);add(ball,id);return m}
+function cornice(x,y,w,d,z,c,id,t=.05){box(x-t,y-t,z,w+2*t,d+2*t,.06,c,id)}
+/* bérház: hip roofs per wing, cornices, corner turret with dome, chimneys, dormers */
+[[0,0,3,.8],[0,2.2,3,.8],[0,.8,.8,1.4],[2.2,.8,.8,1.4]].forEach(([x,y,w,d])=>hroof(x,y,w,d,3.2,.5,tileM(),2,undefined,.07));
+cornice(0,0,3,3,2.4,"#c88f38",1);cornice(0,0,3,3,.8,"#c88f38",1,.03);cornice(0,0,3,3,3.17,"#b8822f",2,.07);
+[[.4,.3],[2.4,.35],[.35,2.5],[1.5,2.55]].forEach(([x,y])=>box(x,y,3.4,.16,.16,.5,"#a4553a",2));
+for(let i=0;i<3;i++){box(.55+i*.7,2.95,3.22,.22,.12,.26,"#e0ad4e",2);hroof(.55+i*.7,2.95,.22,.12,3.48,.12,slateM,2,undefined,.02)}
+cyl(3,3,0,.42,3.35,new THREE.MeshStandardMaterial({map:windows(0,4,6,"#e6b55a","#4d4035"),roughness:.85}),1,16);
+cyl(3,3,3.35,.47,.08,"#b8822f",2,16);dome(3,3,3.43,.42,copper,2,true);
+/* office tower: glass fins and a crown */
+for(let i=0;i<7;i++){box(3.4+i*.29,1.8,0,.03,.04,6,"#d8dde2",i%2?9:10);box(5.2,i*.29,0,.04,.03,6,"#d8dde2",i%2?9:10)}
+box(3.6,.2,6.02,1.4,1.4,.3,"#6b7882",9);
+/* lakótelep: rooftop machine room and parapet */
+box(6.1,.5,5.1,.8,.9,.35,"#bdb6ab",5);box(6.1,1.6,5.1,.8,.6,.25,"#bdb6ab",5);
+/* café: tiled roof; ruin bar: broken parapet, chimney */
+hroof(8,.2,1,1.6,1.4,.42,tileM(),7,undefined,.05);
+[[9,.2,.3,.25],[9.3,.2,.25,.15],[9.75,.2,.25,.32],[9,1.55,.4,.2],[9.6,1.55,.4,.28]].forEach(([x,y,w,h])=>box(x,y,1.4,w,.25,h,"#8d4432",8));box(9.4,.9,1.4,.18,.18,.5,"#6e3a2c",8);
+/* bath: copper domes */
+dome(10.55,.6,1.2,.28,copper,22);dome(10.55,2.6,1.2,.28,copper,22);cornice(10.2,.3,1.6,2.6,1.15,"#e8b93c",22,.04);
+/* airport: wave roof */
+{const g=new THREE.CylinderGeometry(1.25,1.25,4.9,24,1,true,-Math.PI/2.6,Math.PI/1.3);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:"#e6eaee",roughness:.55,metalness:0,side:THREE.DoubleSide,envMapIntensity:.3}));m.rotation.z=Math.PI/2;m.rotation.x=0;m.scale.set(.32,1,1);m.position.set(9.3-6,1.4-.03,5.7-6);m.castShadow=true;add(m,23)}
+for(let i=0;i<12;i++)box(7.05+i*.38,6.58,0,.03,.03,1.4,"#d9e2e8",23);
+/* church: nave, tower, onion spire */
+box(6.65,7.9,0,.6,1,.9,"#f2eee6");hroof(6.65,7.9,.6,1,.9,.4,tileM(),0,undefined,.05);
+dome(6.95,7.55,1.6,.26,copper,0,true);
+/* shop: tiled awning; Kádár-kocka chimney */
+hroof(4.6,8.4,1.6,.25,.75,.12,tileM(),18,.0001,.03);box(1.9,7.9,1.6,.16,.16,.5,"#a4553a",17);
+/* nature: layered canopies, poplars, shore stones */
+const leafC=["#3f8a3a","#4c9a40","#367a33","#5aa64a"];
+function tree2(x,y,s,id){cyl(x,y,0,.05*s,.55*s,"#6b4a33",id,6);[[0,0,.8,.42],[.18,.1,.7,.3],[-.15,.12,.72,.32],[0,-.16,.95,.3]].forEach(([dx,dy,dz,r],k)=>{const b=new THREE.Mesh(new THREE.IcosahedronGeometry(r*s,1),M(leafC[k]));b.position.set(x+dx*s-6,dz*s,y+dy*s-6);b.scale.y=.85;b.castShadow=true;add(b,id)})}
+function poplar(x,y,s){cyl(x,y,0,.04,.3*s,"#6b4a33",0,6);const b=new THREE.Mesh(new THREE.SphereGeometry(.18*s,10,8),M("#4f8f3a"));b.scale.y=3.2;b.position.set(x-6,.3*s+.5*s,y-6);b.castShadow=true;world.add(b)}
+[[11.7,7.2],[11.7,7.8],[11.7,8.4],[4.1,12],[4.6,11.95],[5.1,11.95]].forEach(([x,y])=>poplar(x,y,1.1));
+[[1.9,11.1,.8],[3.7,7.3,.7]].forEach(([x,y,s])=>tree2(x,y,s,16));
+const shore=[];for(let i=0;i<60;i++){const t=i/60;let x,y;if(t<.5){x=8.3+t*2*3.7;y=7}else{x=8.3;y=7+(t-.5)*2*5}shore.push([x+(trnd()-.5)*.1,y+(trnd()-.5)*.1,.04,trnd()*3,.6+trnd()*.8])}
+inst(new THREE.DodecahedronGeometry(.07,0),M("#9a948a"),shore);
+
+
+world.traverse(o=>{const m=o.material;if(!m||!m.isMeshStandardMaterial)return;if(m.map&&m.map.userData.lit){m.emissiveMap=m.map.userData.lit;m.emissive=new THREE.Color("#ffb468");m.emissiveIntensity=.8}if(m.envMapIntensity===1)m.envMapIntensity=.25});
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.22,.4,1.6);comp.addPass(bloom);comp.addPass(new OutputPass());
+scene.background=tex(512,512,(g,W,H)=>{const gr=g.createRadialGradient(W/2,H*.3,10,W/2,H*.45,W*.8);gr.addColorStop(0,"#fffaf2");gr.addColorStop(.5,"#efe8de");gr.addColorStop(1,"#d3cdc4");g.fillStyle=gr;g.fillRect(0,0,W,H)});
+/* shadow catcher under the floating block */
+const sh=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.12}));sh.rotation.x=-Math.PI/2;sh.position.y=-5.5;sh.scale.set(1,.85,1);scene.add(sh);
+
+/* pins */
+const ANCH={1:[.4,1.5,3.4],2:[2.6,1.5,3.5],3:[6.5,2.65,.9],4:[6.5,2.65,2.5],5:[6.5,2.65,4.2],6:[0,0,0],7:[8.5,1.9,1.6],8:[9.5,1.9,1.6],9:[4.3,1.85,4.8],10:[4.3,1.85,1.6],11:[1.5,5.6,2.4],12:[12.05,6,-1.7],13:[12.05,1.9,-1.7],14:[12.05,10,-1.7],15:[2,12.05,-1.5],16:[3.3,10.2,.6],17:[1.6,8.3,2.5],18:[5.4,7.8,1.3],19:[6.4,10.4,.7],20:[4.8,5.8,.5],21:[11,11,.4],22:[11,1.6,1.5],23:[9.3,5.7,1.8]};
+const VIEW={12:[1,.25,.15],13:[1,.25,.15],14:[1,.25,.15],15:[.15,.25,1]};
+const pinsEl=$("pins");const pins={};
+SPOTS.forEach(s=>{const b=document.createElement("button");b.className="pin";b.textContent=s.id;b.setAttribute("aria-label",L.spots[s.id].p);b.onclick=e=>{e.stopPropagation();open(s.id)};b.onmouseenter=()=>hover(s.id);b.onmouseleave=()=>hover(null);pinsEl.appendChild(b);pins[s.id]=b});
+const anchorV=id=>{if(id===6)return new THREE.Vector3(tram.position.x,1,tram.position.z);const a=ANCH[id];return new THREE.Vector3(a[0]-6,a[2],a[1]-6)};
+
+/* hover + select highlight */
+let hov=null,sel=null;
+function tint(id,on){(groups[id]||[]).forEach(m=>{if(!m.material.emissive)return;if(!m.userData.e){m.material=m.material.clone();m.userData.e=m.material.emissive.clone();m.userData.ei=m.material.emissiveIntensity}if(m.userData.em===undefined)m.userData.em=m.material.emissiveMap;m.material.emissiveMap=on?null:m.userData.em;m.material.needsUpdate=true;m.material.emissive.set(on?0xe20074:m.userData.e);m.material.emissiveIntensity=on?.4:m.userData.ei})}
+function hover(id){if(hov===id)return;if(hov&&hov!==sel)tint(hov,false);hov=id;if(id)tint(id,true);R.domElement.style.cursor=id?"pointer":"grab";Object.values(pins).forEach(p=>p.classList.remove("on"));if(id)pins[id].classList.add("on");if(sel)pins[sel].classList.add("on")}
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();const tip=$("tip");
+function hit(e){const r=R.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,cam);const h=ray.intersectObjects(pick,false)[0];return h?h.object.userData.id:null}
+R.domElement.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const id=hit(e);hover(id);if(id){tip.textContent=L.spots[id].p;tip.style.left=e.clientX+14+"px";tip.style.top=e.clientY+14+"px";tip.style.opacity=1}else tip.style.opacity=0});
+let down=null;R.domElement.addEventListener("pointerdown",e=>down=[e.clientX,e.clientY]);
+R.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const id=hit(e);if(id)open(id);else close()});
+
+/* camera flight */
+let fly=null;
+function flyTo(p,t,ms=1100){fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:p,t1:t,s:performance.now(),ms:matchMedia("(prefers-reduced-motion:reduce)").matches?1:ms}}
+function focus(id){const t=anchorV(id);const v=VIEW[id]?new THREE.Vector3(...VIEW[id]):cam.position.clone().sub(ctl.target).setY(0).normalize().setY(.75);v.normalize();const d=innerWidth<700?17:14;const p=t.clone().add(v.multiplyScalar(d));
+if(innerWidth>=700){const right=new THREE.Vector3().crossVectors(v,new THREE.Vector3(0,1,0)).normalize();t.add(right.clone().multiplyScalar(-1.6));p.add(right.multiplyScalar(-1.6))}else{t.y-=2.4;p.y-=2.4}
+flyTo(p,t)}
+
+/* card */
+const card=$("card"),cb=$("cb");const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function open(id){const s=SPOTS.find(x=>x.id===id),t=L.spots[id];if(sel&&sel!==id)tint(sel,false);sel=id;tint(id,true);hover(id);
+cb.innerHTML=`<div class="meta"><span class="num">${id} ${L.ui.of} ${SPOTS.length}</span><span>${esc(L.zones[t.z])}</span><span class="seg ${s.seg==="b"?"b":""}">${s.seg==="b"?L.ui.biz:L.ui.home}</span></div><h2>${esc(t.p)}</h2><h3>${esc(s.pr)}</h3><p class="pitch">${esc(t.pi)}</p><ul>${t.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="scene">${esc(t.s)}</p><a class="go" href="${esc(s.u)}" target="_blank" rel="noopener">${L.ui.go} ↗</a>`;
+cb.scrollTop=0;card.classList.add("open");card.setAttribute("aria-hidden","false");focus(id)}
+function close(){if(!sel)return;tint(sel,false);pins[sel].classList.remove("on");sel=null;card.classList.remove("open");card.setAttribute("aria-hidden","true")}
+const step=d=>{const i=sel?SPOTS.findIndex(x=>x.id===sel):-1;open(SPOTS[(i+d+SPOTS.length)%SPOTS.length].id)};
+$("close").onclick=close;$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);$("tour").onclick=()=>open(sel?sel:1);
+$("reset").onclick=()=>{close();flyTo(HOME.p.clone(),HOME.t.clone())};
+addEventListener("keydown",e=>{if(e.key==="Escape")close();if(sel&&e.key==="ArrowRight")step(1);if(sel&&e.key==="ArrowLeft")step(-1)});
+
+/* resize */
+let first=true;function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(typeof comp!=="undefined"){comp.setPixelRatio(Math.min(devicePixelRatio,2));comp.setSize(w,h)}HOME.p.copy(HOME.p0).multiplyScalar(Math.max(1,1/cam.aspect));if(first){cam.position.copy(HOME.p);first=false}}
+addEventListener("resize",size);size();
+
+/* loop */
+const v3=new THREE.Vector3(),clock=new THREE.Clock(),oray=new THREE.Raycaster();let fr=0;
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+function loop(){const t=clock.getElapsedTime();
+if(fly){const k=Math.min(1,(performance.now()-fly.s)/fly.ms),e=ease(k);cam.position.lerpVectors(fly.p0,fly.p1,e);ctl.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1)fly=null}
+ctl.update();ctl.target.x=THREE.MathUtils.clamp(ctl.target.x,-8,8);ctl.target.z=THREE.MathUtils.clamp(ctl.target.z,-8,8);ctl.target.y=THREE.MathUtils.clamp(ctl.target.y,-7,5);
+tram.position.x=((t*.9)%16)-8;tram.visible=Math.abs(tram.position.x)<4.6;
+train.position.z=-2+((t*1.4)%4.6)-.3;train.visible=train.position.z<1.4&&train.position.z>-1.6;
+boat.position.x=10.2-6+Math.sin(t*.4)*.8;boat.rotation.z=Math.sin(t*1.3)*.06;
+dc.material.emissiveIntensity=.3+Math.sin(t*6)*.06;
+world.position.y=Math.sin(t*.6)*.08;people(t);
+waterN.offset.set(t*.01,t*.006);if(innerWidth>=700)comp.render();else R.render(scene,cam);
+const W=innerWidth,H=innerHeight;
+SPOTS.forEach(s=>{v3.copy(anchorV(s.id));v3.y+=world.position.y;const p=v3.clone().project(cam);const el=pins[s.id];const behind=p.z>1;
+const toCam=cam.position.clone().sub(v3).normalize();let hidden=behind;
+if(VIEW[s.id]){hidden=hidden||toCam.dot(new THREE.Vector3(...VIEW[s.id]).normalize())<.15}
+el.classList.toggle("hid",hidden||(s.id===6&&!tram.visible));
+if(fr%12===0&&!hidden){const dist=cam.position.distanceTo(v3);oray.set(cam.position,v3.clone().sub(cam.position).normalize());oray.far=dist-.25;const h=oray.intersectObjects(pick,false)[0];el.classList.toggle("dim",!!h&&h.object.userData.id!==s.id&&s.id!==sel)}el.style.left=(p.x*.5+.5)*W+"px";el.style.top=(-p.y*.5+.5)*H+"px"});
+fr++;requestAnimationFrame(loop)}
+$("load").remove();loop();
+}
+</script>
+</body></html>

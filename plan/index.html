@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hungary diorama plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday working plan, warm and specific
+   IDEA a toy-maker's build sheet: the floating block drawn isometric, numbered like a model kit, parts list below
+   PICTURE isometric SVG of the block: Budapest top-left, village bottom, Balaton corner, cut faces showing metro, club, data centre, cellars
+   COLOUR Telekom-aligned: charcoal ground for the scene, magenta #E20074 accent, white sheet below
+   TYPE Archivo 800 display + Source Sans 3 text (both have Hungarian accents)
+   LAYOUT title strip over full-width scene; then parts list in three ruled columns; phone stacks number, place, product */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#14201f,#e9f1ef);--dim:light-dark(#5a6866,#9fb2ae);--rule:light-dark(#e3e3e3,#2c2c2c);--teal:#262626;--teal2:#1b1b1b;--yel:#ffcc1a;--mag:#e20074;--red:#c93a22;--soft:light-dark(#f4f4f4,#1c1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--teal);color:#fff;padding-bottom:12px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{margin:12px 0 0;color:#e4e4e4;max-width:62ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.facts div{border-top:3px solid var(--mag);padding-top:6px}
+.facts b{display:block;font:800 clamp(26px,3vw,34px)/1 Archivo,sans-serif}
+.facts span{font-size:14px;color:#d0d0d0}
+.fig{position:relative;margin-top:8px}
+.fig svg{display:block;width:100%;height:auto;max-height:640px}
+.fig svg text{font:700 12px "Source Sans 3",sans-serif}
+.note{font-size:13.5px;color:#bdbdbd;margin:6px 0 0}
+.nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-weight:600;padding-block:14px;border-bottom:1px solid var(--rule)}
+.nav a{color:var(--ink)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.lede{color:var(--dim);margin:0 0 20px;max-width:70ch}
+.zone{margin-top:34px}
+.zone h3{font-size:21px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.1fr);gap:8px 24px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.num{font:800 22px/1 Archivo,sans-serif;width:40px;height:40px;border-radius:50%;background:var(--mag);color:#fff;display:grid;place-items:center}
+.place b{font-size:17.5px;display:block}
+.place p,.prod p{margin:2px 0 0}
+.who{color:var(--dim);font-size:15px}
+.prod .name{font-weight:700;font-size:17.5px;color:light-dark(#b8005e,#ff5fb0)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:20px;margin-right:6px;white-space:nowrap;background:var(--soft);border:1px solid var(--rule)}
+.tag.b2b{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag.warn{background:transparent;border-color:var(--yel);color:var(--ink)}
+.prod a{font-size:14px;color:var(--dim)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px}
+.cols ul{padding-left:20px;margin:8px 0}.cols li{margin:6px 0}
+.alt{background:var(--soft)}
+.q li{margin:8px 0}
+code{overflow-wrap:anywhere}
+@media(max-width:820px){.hero .top{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:44px minmax(0,1fr)}.prod{grid-column:2}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig svg text{font-size:16px}}
+</style></head><body>
+<header class="band hero"><div class="wrap">
+<div class="top">
+<div><h1>Hungary folded into one floating block</h1>
+<p>A draft parts list for the Telekom diorama: 14 places and 23 clickable hotspots, each opening a card for a real Telekom product. Updated with your notes from 7 December.</p></div>
+<div class="facts"><div><b id="fT"></b><span>hotspots</span></div><div><b id="fH"></b><span>for homes</span></div><div><b id="fB"></b><span>for business</span></div></div>
+</div>
+<div class="fig"><svg id="scene" viewBox="-400 -185 800 775" role="img" aria-label="Isometric sketch of the diorama block with numbered hotspots"></svg></div>
+<p class="note">Budapest across the back, the village and fields in front, Balaton in the corner. The cut faces show the club, metro and data centre on the right and the wine cellars on the left.</p>
+<p class="note">Unofficial spec concept, not a Telekom page. Product names checked on telekom.hu in December 2026.</p>
+</div></header>
+
+<nav class="band nav" style="padding-block:14px"><div class="wrap nav" style="border:0;padding:0"><a href="#sections">Sections</a><a href="#flags">What I checked</a><a href="#build">How we build it</a><a href="#questions">Decisions</a></div></nav>
+
+<main>
+<section class="band" id="sections"><div class="wrap">
+<h2>Every section and the product it shows</h2>
+<p class="lede">Numbers match the sketch. Each row is what we build, who lives in it, and the card that opens when someone clicks it.</p>
+<div id="list"></div>
+</div></section>
+
+<section class="band alt" id="flags"><div class="wrap">
+<h2>Names are verified, and a few ideas are dropped</h2>
+<div class="cols">
+<div><h3 style="font-size:19px">Changed from the brief</h3><ul>
+<li>The bundle is called <b>Magenta 1</b> (Business version: <b>Magenta 1 Business</b>). "MagentaONE" and "Magenta TV" don't exist in Hungary; TV is <b>Telekom TV</b>.</li>
+<li>The travel package is two products: <b>Havi díjas utasbiztosítás</b> (insured by CIG Pannónia) and the non-EU data packs. There is no "global roaming" product name.</li>
+<li>Veszprém handball dropped Telekom in 2024 and Sziget's 2026 sponsors don't include it, so neither is showcased. The club uses <b>Telekom Electronic Beats</b>, which is still running.</li>
+<li>Your changes: the ruin bar now shows <b>Üzleti Nyilvános IPTV</b> instead of Domino, and the Sunday lunch hotspot is gone.</li>
+<li>The T-Systems brand is retired in Hungary; business cards just say Telekom.</li>
+</ul></div>
+<div><h3 style="font-size:19px">Worth checking before launch</h3><ul>
+<li>Cards carry no prices, only names, benefits and a link to the matching telekom.hu page.</li>
+<li>Hotspot 4 uses a limited-time offer. If it ends, swap to <b>Gigaerős Optika Net 2000 Pro</b>.</li>
+<li>Hotspot 22: confirm water damage is covered under Készülékbiztosítás terms before the pool joke.</li>
+<li>No Telekom smart-home, home insurance, 5G home internet or digital signage product was found, so none is used.</li>
+<li>Fact for the data centre card: Telekom has bought all its electricity from renewable sources since 2016. It does not claim carbon neutrality.</li>
+</ul></div>
+</div></div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Built like tinytown: one Three.js page, no server</h2>
+<p class="lede">Your Budapest cutaway already has most of what this needs (orbit camera, instanced meshes, raycast picking, bloom, the slide-in info panel), so the plan reuses its approach.</p>
+<div class="cols">
+<div><ul>
+<li><b>Scene.</b> One 12×12 block, about 3 units deep, floating over a soft shadow. Low-poly procedural geometry in code, no model files; two cut faces show the metro, club, data centre and cellars.</li>
+<li><b>People.</b> About 120 instanced Sims-style figures with simple routines per zone (walk a path, stop, sit, wave, kick the ball). The tram runs a spline loop and the metro train crosses the cut face.</li>
+<li><b>Camera.</b> Orbit and zoom with limits so the block never leaves the screen; drag, pinch and wheel. Clicking a hotspot flies the camera to it.</li>
+<li><b>Cards.</b> Hover highlights a section; click slides in a card with the Hungarian product name as telekom.hu writes it, a one-line pitch, three benefits and a link to the product page. No prices.</li>
+<li><b>Languages.</b> English first. All card and interface text sits in one strings file keyed by language (en now, hu later), so a language toggle is a small add-on, not a rewrite.</li>
+</ul></div>
+<div><ul>
+<li><b>Look.</b> Telekom-aligned: magenta #E20074 for hotspots, highlights and cards, on white and dark grey. The diorama itself keeps warm toy-like colours, soft shadows and a slow day-to-dusk light. Telekom's own typeface is licensed, so cards use a close free sans until Telekom supplies it.</li>
+<li><b>Performance.</b> Target 60 fps on a laptop and 30 on a mid-range phone: under 200 draw calls, instancing for people, trees and windows, bloom off on phones.</li>
+<li><b>Delivery.</b> Vite build into one self-contained HTML file, like tinytown, plus a hosted preview link.</li>
+<li><b>Order of work.</b> 1) block, zones and camera with grey boxes; 2) clicking and cards with real copy; 3) building detail zone by zone; 4) people and vehicles; 5) lighting, sound-free polish, phone testing.</li>
+</ul></div>
+</div></div></section>
+
+<section class="band alt" id="questions"><div class="wrap">
+<h2>Decided on 7 December</h2>
+<ol class="q">
+<li>Cards are in English for now, built ready for a Hungarian toggle. Product names stay Hungarian, as on telekom.hu.</li>
+<li>The theme follows Telekom, with magenta #E20074.</li>
+<li>All 23 hotspots stay.</li>
+<li>Names and benefits only, with a telekom.hu link on each card; no prices.</li>
+<li>Nothing else to add.</li>
+</ol></div></section>
+</main>
+
+<script>
+{
+const S=[
+{z:"Budapest",n:1,p:"Eclectic bérház with a gang courtyard",b:"Four-storey ochre block, open iron walkways round the courtyard, wooden gate, bikes and laundry; the front is cut away to show the flats.",w:"Neighbours chat on the gang, a kid scoots round the courtyard.",pr:"Gigaerős Optika Net",pi:"Fibre straight into a 120-year-old building, from 1000 up to 4000 Mbps.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/internet"},
+{z:"Budapest",n:2,p:"Grandma's flat on the third floor",b:"Lace curtains, a sideboard and a laptop open on the kitchen table.",w:"Grandma orders a gift online for the grandkids.",pr:"Netvédelem Plusz",pi:"Blocks phishing sites and includes cyber insurance that covers online purchases.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/internet/netvedelemplusz"},
+{z:"Budapest",n:3,p:"Panel estate flat: family TV night",b:"Ten-storey lakótelep slab with pastel insulation stripes and satellite-dish balconies; one living room open.",w:"Parents and kids on the sofa, the dog asleep on the rug.",pr:"Telekom TV",pi:"Up to 109 channels on the SmartBox, with HBO Max, Netflix, Disney+ or SkyShowtime on the same bill.",t:"Home",u:"https://www.telekom.hu/lakossagi/english/plans/telekom-tv"},
+{z:"Budapest",n:4,p:"Teen gaming room in the same block",b:"RGB-lit desk, headset, posters, the glow visible from outside at dusk.",w:"A teenager mid-match, a parent knocking at the door.",pr:"Gigabites net 6 hónapig kedvezményesen",pi:"1000 Mbps for six months at the 500 Mbps price.",t:"Home",warn:"Limited-time offer",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/kedvezmenyek/gigabites"},
+{z:"Budapest",n:5,p:"Kitchen-table home office",b:"Laptop between the coffee pot and the fruit bowl, a cat on the keyboard.",w:"A parent on a video call while a child wanders in.",pr:"Magenta 1 + Netgarancia",pi:"Home and mobile together; if home internet drops, extra mobile data keeps the call going.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/magenta1-csomagok"},
+{z:"Budapest",n:6,p:"Yellow tram on the riverside line",b:"Unbranded yellow tram on a looping track with overhead wires and an island stop.",w:"Commuters standing, one watching a match on their phone.",pr:"Net L",pi:"Unlimited domestic 5G data, up to 475 Mbps on the move.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/mobil/havi-dijas-mobil/dijcsomagok-2026"},
+{z:"Budapest",n:7,p:"Third-wave café",b:"Big windows, plant wall, flat whites, a long shared table.",w:"Freelancers with laptops, someone taking a call by the window.",pr:"MobilPlusz",pi:"Your phone joins Telekom-Hotspot Wi-Fi by itself and keeps calls clear over Wi-Fi.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/internet/mobilplusz"},
+{z:"Budapest",n:8,p:"Ruin bar on match night",b:"Crumbling courtyard, mismatched chairs, half a car as a bench, fairy lights, and a big screen on the back wall showing live football.",w:"A crowd with fröccs cheering a goal, the barman pulling pints.",pr:"Üzleti Nyilvános IPTV",pi:"TV packages made for public venues, in HD, with the broadcast licence fee included, so guests can watch the match together.",t:"Business",u:"https://www.telekom.hu/webshop/uzleti/szolgaltatasok/televizio"},
+{z:"Budapest",n:9,p:"Glass office tower, security floor",b:"Tall glass office in the Váci út style; one floor open with a wall of dashboards.",w:"An analyst spots and stops an attack.",pr:"CTRL 360 + NIS2 Megfelelés",pi:"Managed IT security in monthly packages, and help meeting the NIS2 rules.",t:"Business",u:"https://www.telekom.hu/vallalati-megoldasok/szolgaltatasok/biztonsag/ctrl360"},
+{z:"Budapest",n:10,p:"Same tower, customer service floor",b:"Open-plan desks with headsets and a big message board.",w:"Agents answering while an on-screen assistant handles simple questions.",pr:"Telekom OMNI + CoMind",pi:"One inbox for email, SMS, Messenger, Viber and WhatsApp, with an AI assistant answering first.",t:"Business",u:"https://www.telekom.hu/vallalati-megoldasok/szolgaltatasok/one_connectivity/omni"},
+{z:"Budapest",n:11,p:"University building and lawn",b:"Old faculty building with a lecture hall window open; students on the grass.",w:"A student turns lecture notes into a summary on their phone.",pr:"Magenta AI",pi:"Free AI tools in the Telekom app, with partners Perplexity, ElevenLabs and Picsart.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/magenta-ai"},
+{z:"Under the block",n:12,p:"Metro station cut-away",b:"Exposed-concrete station in the M4 style on the block's side, long escalators, a driverless train passing.",w:"Commuters tapping through the gates.",pr:"Mobilvásárlás",pi:"Transit tickets, parking and the motorway vignette, charged to your phone bill.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/mobil/kapcsolodo-szolgaltatasok/mobilvasarlas"},
+{z:"Under the block",n:13,p:"Basement techno club",b:"Concrete cellar under the city, light grid, DJ booth, smoke.",w:"A dancing crowd, the DJ with hands up.",pr:"Telekom Electronic Beats",pi:"Telekom's music programme, still running its SZELEKTOR events in Hungary.",t:"Home",warn:"Sponsorship, not a product",u:"https://telekom.hu/about_us/telekoms_world/music/electronic-beats"},
+{z:"Under the block",n:14,p:"Data centre vault",b:"Rows of server racks with blinking lights, cold aisle, cable trays; visible through the cut face.",w:"An engineer with a laptop walking the aisle.",pr:"Instant Data Center + Azure Stack HUB",pi:"Virtual servers by the month, and Azure-connected cloud that keeps data in Hungary.",t:"Business",u:"https://www.telekom.hu/vallalati-megoldasok/szolgaltatasok/hibrid-infrastruktura/instant-dc"},
+{z:"Under the block",n:15,p:"Wine cellar row in the hillside",b:"Whitewashed press houses with arched doors dug into the block's side, barrels inside.",w:"A small winemaker packing webshop orders.",pr:"Magenta 1 Business",pi:"Mobile and fixed for a small firm in one bundle, with device and app credits.",t:"Business",u:"https://www.telekom.hu/uzleti/szolgaltatasok/magenta1-business-csomag"},
+{z:"Countryside",n:16,p:"Kádár-kocka garden",b:"Cube house with a pyramid roof, grapevine pergola, vegetable rows, cherry tree, summer kitchen, dog at the gate.",w:"Grandpa streams the radio by the cauldron at the back of the garden.",pr:"Okoswifi",pi:"Two to four Telekom Wi-Fi Extra mesh units take Wi-Fi to the pergola and the summer kitchen.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/internet/okoswifi"},
+{z:"Countryside",n:17,p:"Kádár-kocka porch",b:"Concrete steps, a small porch, a bench and a tablet.",w:"Grandpa talks to a doctor on video instead of driving to town.",pr:"Telekom Egészség",pi:"Doctor consultations by phone and video, included with Magenta 1.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/telekom-egeszseg"},
+{z:"Countryside",n:18,p:"Village shop on the main street",b:"Flat-roofed grocery with a bench outside, bread crates, notice board, church spire behind.",w:"The shopkeeper rings up bread for the post lady.",pr:"Telekom online pénztárgépcsomag",pi:"Keeps the shop's online cash register connected to the tax authority, in Kiskassza or Nagykassza.",t:"Business",u:"https://www.telekom.hu/uzleti/szolgaltatasok/iot-adatatvitel/iot/penztargep"},
+{z:"Countryside",n:19,p:"Farm field",b:"Sunflower and wheat strips, a tractor, soil sensors on posts, a stork nest on a pole.",w:"A farmer checks moisture readings from the tractor.",pr:"Üzleti M2M Start csomag + NB IoT",pi:"Low-power SIM connectivity for field sensors and machines.",t:"Business",u:"https://www.telekom.hu/uzleti/szolgaltatasok/iot-adatatvitel/iot/m2m"},
+{z:"Leisure and travel",n:20,p:"Neighbourhood football cage",b:"Fenced artificial-turf pitch with floodlights and a bench.",w:"Kids playing after school; a parent waiting by the gate.",pr:"Xplora X5 Play",pi:"An eSIM kids' watch, so parents can call when practice ends.",t:"Home",u:"https://www.telekom.hu/lakossagi/keszulekek/akcios-keszulekek/xplorax5play"},
+{z:"Leisure and travel",n:21,p:"Balaton shore and sailing race",b:"Turquoise water at the block's corner, wooden pier, reeds, strand snack bar, sailboats and a camera boat.",w:"Swimmers on the pier, a crowd watching the race on a big screen.",pr:"Campus Network",pi:"Private 5G that carried the live broadcast of the 2026 Kékszalag race.",t:"Business",u:"https://www.telekom.hu/vallalati-megoldasok/insights/campus-network"},
+{z:"Leisure and travel",n:22,p:"Thermal bath with chess players",b:"Yellow neo-baroque bath with steaming outdoor pool and floating chess boards.",w:"Old men at chess; a tourist's phone wobbles at the pool edge.",pr:"Készülékbiztosítás",pi:"Insurance for phones, tablets and smartwatches.",t:"Home",warn:"Check water-damage terms",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/egyeb-szolgaltatasok/biztositasok/keszulek"},
+{z:"Leisure and travel",n:23,p:"Airport departures lobby",b:"Glass hall, departure board, check-in desks, rolling suitcases.",w:"A family heading off on holiday, a businessperson flying to Belgrade.",pr:"Havi díjas utasbiztosítás + 5 GB net az EU-n kívül 8 országban",pi:"Travel insurance you switch on by the month, plus a data pack for 8 popular countries outside the EU.",t:"Home",u:"https://www.telekom.hu/lakossagi/szolgaltatasok/egyeb-szolgaltatasok/biztositasok/utasbiztositas"}
+];
+document.getElementById("fT").textContent=S.length;document.getElementById("fH").textContent=S.filter(s=>s.t==="Home").length;document.getElementById("fB").textContent=S.filter(s=>s.t==="Business").length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const zones=[...new Set(S.map(s=>s.z))];
+document.getElementById("list").innerHTML=zones.map(z=>`<div class="zone"><h3>${esc(z)}</h3>${S.filter(s=>s.z===z).map(s=>`<div class="row" id="h${s.n}"><div class="num">${s.n}</div><div class="place"><b>${esc(s.p)}</b><p>${esc(s.b)}</p><p class="who">${esc(s.w)}</p></div><div class="prod"><div class="name">${esc(s.pr)}</div><p>${esc(s.pi)}</p><p><span class="tag ${s.t==="Business"?"b2b":""}">${s.t}</span>${s.warn?`<span class="tag warn">${esc(s.warn)}</span>`:""}<a href="${esc(s.u)}">telekom.hu</a></p></div></div>`).join("")}</div>`).join("");
+
+/* isometric scene */
+const K=34,P=(x,y,z)=>[((x-y)*.866*K).toFixed(1),((x+y)*.5*K-z*K).toFixed(1)];
+const poly=(pts,f,extra="")=>`<polygon points="${pts.map(p=>P(...p).join(",")).join(" ")}" fill="${f}" ${extra}/>`;
+const sh=(hex,k)=>{const n=parseInt(hex.slice(1),16);const c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")};
+const box=(x,y,w,d,h,c,z0=0)=>poly([[x,y+d,z0],[x+w,y+d,z0],[x+w,y+d,z0+h],[x,y+d,z0+h]],sh(c,.82))+poly([[x+w,y,z0],[x+w,y+d,z0],[x+w,y+d,z0+h],[x+w,y,z0+h]],sh(c,.66))+poly([[x,y,z0+h],[x+w,y,z0+h],[x+w,y+d,z0+h],[x,y+d,z0+h]],c);
+const flat=(x,y,w,d,c,z=0.02)=>poly([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],c);
+const fx=(y0,y1,z0,z1,c)=>poly([[12,y0,z0],[12,y1,z0],[12,y1,z1],[12,y0,z1]],c);
+const fy=(x0,x1,z0,z1,c)=>poly([[x0,12,z0],[x1,12,z0],[x1,12,z1],[x0,12,z1]],c);
+let g="";
+const [cx,cy]=P(12,12,-3.6);
+g+=`<ellipse cx="0" cy="${+cy+18}" rx="300" ry="30" fill="#000" opacity=".22"/>`;
+/* cut faces */
+g+=fx(0,12,-3,0,"#6b4a33")+fy(0,12,-3,0,"#7a5539");
+g+=fx(0,12,-.35,0,"#4f8a3a")+fy(0,12,-.35,0,"#5c9a44");
+g+=fx(0.3,3.6,-2.8,-.6,"#251a3a");
+for(let i=0;i<7;i++)g+=fx(.6+i*.42,.8+i*.42,-1,-.85,["#ff4fd8","#4fd8ff","#ffcc1a"][i%3]);
+g+=fx(3.9,8,-2.8,-.6,"#c9c4bb")+fx(4.2,7.7,-2.2,-1.5,"#2f6fb5")+fx(3.9,8,-2.8,-2.6,"#8d887f");
+g+=fx(8.3,11.7,-2.8,-.6,"#111a24");
+for(let r=0;r<3;r++)for(let i=0;i<6;i++)g+=fx(8.6+i*.52,8.9+i*.52,-2.5+r*.6,-2.1+r*.6,i%2?"#38e07b":"#2a3b52");
+for(let i=0;i<3;i++)g+=fy(.4+i*1.05,1.1+i*1.05,-1.9,-.6,"#f1ece0")+fy(.55+i*1.05,.95+i*1.05,-1.9,-1.1,"#5a3a22");
+/* top */
+g+=poly([[0,0,0],[12,0,0],[12,12,0],[0,12,0]],"#8fc46a");
+g+=flat(0,0,12,6.6,"#c7c2b8");
+g+=flat(0,3.55,12,.8,"#8a8780");
+for(let i=0;i<24;i++)g+=flat(i*.5,3.88,.28,.06,"#f2efe6",.04);
+g+=flat(0,7,4.2,4.6,"#7db356");
+for(let i=0;i<4;i++)g+=flat(.4+i*.85,9.4,.5,1.8,"#5e8f3c",.04);
+g+=flat(4.2,8.7,3.8,3.3,"#e3c24a");for(let i=0;i<4;i++)g+=flat(4.2+i*.95,8.7,.45,3.3,"#d4a92e",.04);
+g+=flat(8.3,7,3.7,5,"#2bb3b1");g+=flat(8.6,10.6,1.6,.18,"#a07a4f",.06);
+g+=flat(3.2,4.8,3.2,2,"#3f9b4a");g+=poly([[3.4,5,.05],[6.2,5,.05],[6.2,6.6,.05],[3.4,6.6,.05]],"none",'stroke="#fff" stroke-width="1.5"');
+/* buildings back to front */
+const B=[[0,0,3,3,3.2,"#d9a441"],[3.4,0,1.8,1.8,6,"#7fb3c8"],[8,.2,2,1.6,1.4,"#b5543c"],[5.8,0,1.4,2.6,5,"#e7d6bd"],[10.2,.3,1.6,2.6,1.2,"#f0c43a"],[2,3.7,3,.5,.6,"#ffcc1a"],[.3,4.8,2.4,1.6,2,"#c9c1b5"],[7,4.8,4.6,1.8,1.4,"#9cc9de"],[4.6,7.2,1.6,1.2,1,"#e9e2d0"],[.8,7.5,1.6,1.6,1.3,"#e6a58c"],[6,9.6,.6,.4,.5,"#c93a22"]];
+B.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])).forEach(b=>g+=box(...b));
+g+=poly([[.8,7.5,1.3],[2.4,7.5,1.3],[1.6,8.3,2.2]],"#a33a26")+poly([[2.4,7.5,1.3],[2.4,9.1,1.3],[1.6,8.3,2.2]],"#7d2a1b")+poly([[.8,9.1,1.3],[2.4,9.1,1.3],[1.6,8.3,2.2]],"#c4472f");
+g+=box(1.08,1.08,.84,.84,.01,"#a98a55",3.2);
+[[3.2,8],[3.6,10.6],[.5,10.8],[2.8,7.3]].forEach(([x,y])=>{g+=box(x,y,.12,.12,.6,"#6b4a33")+box(x-.3,y-.3,.7,.7,.7,"#3f8a3a",.6)});
+g+=poly([[10,9.2,.1],[10,9.2,1.6],[10.9,9.2,.1]],"#fff")+box(9.7,9,1.1,.3,.15,"#f2efe6");
+g+=box(5.3,6.2,.06,.06,1.8,"#555")+box(4.6,8.3,.06,.06,1.4,"#555");
+/* markers */
+const M=[[[1.5,1.5,3.6],"1·2"],[[6.5,1.3,5.4],"3·4·5"],[[3.6,3.95,1],"6"],[[8.6,1,1.7],"7"],[[9.6,1,1.7],"8"],[[4.3,.9,6.4],"9·10"],[[1.5,5.6,2.4],"11"],[[12,4.2,-1.2],"12"],[[12,1.9,-1.7],"13"],[[12,10,-1.4],"14"],[[1.8,12,-1.2],"15"],[[3.3,8.6,.6],"16"],[[1.6,8.3,2.6],"17"],[[5.4,7.8,1.4],"18"],[[6.4,10.4,.6],"19"],[[4.8,5.7,.4],"20"],[[10.6,10.6,1.9],"21"],[[11,1.6,1.6],"22"],[[9.3,5.7,1.8],"23"]];
+M.forEach(([p,l])=>{const [x,y]=P(...p);const w=Math.max(26,l.length*8+14);g+=`<g transform="translate(${x},${y})"><rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="#e20074" stroke="#fff" stroke-width="1.5"/><text text-anchor="middle" y="4.5" fill="#fff">${l}</text></g>`});
+const lab=(p,t,a)=>{const [x,y]=P(...p);return`<text x="${x}" y="${y}" text-anchor="${a}" fill="#e4e4e4" style="font-weight:600">${t}</text>`};
+
+document.getElementById("scene").innerHTML=g;
+}
+</script>
+</body></html>
